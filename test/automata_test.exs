@@ -1,7 +1,11 @@
 defmodule AutomataTest do
   use ExUnit.Case
 
-  test "determinize works" do
+  ######
+  # Parte 1
+  ######
+
+  test "determinize" do
     nfa = {
       MapSet.new([0,1,2,3]),
       MapSet.new([:a, :b]),
@@ -18,18 +22,43 @@ defmodule AutomataTest do
     {states, alphabet, trans, start, finals} =
       Automata.determinize(nfa)
 
-    # basic structure checks
+    # chequeo estructra
     assert is_struct(states, MapSet)
     assert is_struct(finals, MapSet)
     assert is_map(trans)
 
-    # start state must be part of DFA states
+    # estado incial debe pertenecer a DFA
     assert MapSet.member?(states, start)
 
-    # alphabet preserved
+    # alfabeto
     assert alphabet == MapSet.new([:a, :b])
 
-    # there should be at least one final state
+    # estado final > 0
     assert MapSet.size(finals) > 0
   end
+
+  ######
+  # Parte 2
+  ######
+
+  test "e_closure" do
+  # Definimos NFA en transiciones epsilon seguidos
+    nfa = {
+      MapSet.new([0,1,2]),
+      MapSet.new([:a]),
+      %{
+        {0, :e} => MapSet.new([1]),
+        {1, :e} => MapSet.new([2])
+      },
+      0,
+      MapSet.new([2])
+    }
+
+    # Calculamos el e-closure desde el estado incial
+    result = Automata.e_closure(nfa, MapSet.new([0]))
+
+    # Alcanzamos los estados
+    assert result == MapSet.new([0,1,2])
+  end
+
 end

@@ -1,4 +1,9 @@
 defmodule Automata do
+
+  #####
+  # Parte 1
+  #####
+
   # Recibimos una NFA y retornamos la DFA
   def determinize({_, alphabet, transitions, start, finals}) do
     # Inizializamos DFA desde el subset del estado NFA inicial
@@ -54,4 +59,34 @@ defmodule Automata do
       )
     end
   end
+
+  #####
+  # Parte 2
+  #####
+
+  def e_closure({_, _, transitions, _, _}, states) do
+    # Cojunto a lista para procesarlo a cola
+    process_closure(MapSet.to_list(states), states, transitions)
+  end
+
+  # Caso base sin estados
+  defp process_closure([], visited, _transitions), do: visited
+
+  # Recursivo, seguimos explorando estados
+  defp process_closure([current | rest], visited, transitions) do
+    # Obtenemos estados en alcance con transiciones epsilon desde el estado actual
+    next = Map.get(transitions, {current, :e}, MapSet.new())
+
+    # Filtramos solo estados nuevos
+    new_states = MapSet.difference(next, visited)
+
+    process_closure(
+      # Agregamos a cola y visitados
+      rest ++ MapSet.to_list(new_states),
+      MapSet.union(visited, new_states),
+
+      transitions
+    )
+  end
+
 end
