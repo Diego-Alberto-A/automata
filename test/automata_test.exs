@@ -61,4 +61,27 @@ defmodule AutomataTest do
     assert result == MapSet.new([0,1,2])
   end
 
+  ######
+  # Parte 3
+  ######
+
+  test "e_determinize" do
+    nfa = {
+      MapSet.new([0,1,2]),
+      MapSet.new([:a]),
+      %{
+        {0, :e} => MapSet.new([1]),
+        {1, :a} => MapSet.new([2])
+      },
+      0,
+      MapSet.new([2])
+    }
+
+    {states, _, _, start, finals} =
+      Automata.e_determinize(nfa)
+
+    assert MapSet.member?(states, start)
+    assert MapSet.size(finals) > 0
+  end
+
 end

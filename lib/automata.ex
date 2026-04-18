@@ -89,4 +89,56 @@ defmodule Automata do
     )
   end
 
+  #####
+  # Parte 3
+  #####
+
+  def e_determinize({_, alphabet, transitions, start, finals} = nfa) do
+    start_set = e_closure(nfa, MapSet.new([start]))
+
+    process_e([start_set], MapSet.new(), %{}, alphabet, transitions, finals, nfa)
+  end
+
+  defp process_e([], visited, dfa_trans, alphabet, _transitions, finals, _nfa) do
+    dfa_finals =
+      visited
+      |> Enum.filter(fn s -> not MapSet.disjoint?(s, finals) end)
+      |> MapSet.new()
+
+    {visited, alphabet, dfa_trans, hd(MapSet.to_list(visited)), dfa_finals}
+  end
+
+  defp process_e([current | rest], visited, dfa_trans, alphabet, transitions, finals, nfa) do
+    if MapSet.member?(visited, current) do
+      process_e(rest, visited, dfa_trans, alphabet, transitions, finals, nfa)
+    else
+      {new_trans, new_states} =
+        Enum.reduce(alphabet, {dfa_trans, []}, fn sym, {acc, states_acc} ->
+
+          # Move with symbol (like before)
+          move =
+            Enum.reduce(current, MapSet.new(), fn st, sacc ->
+              MapSet.union(sacc, Map.get(transitions, {st, sym}, MapSet.new()))
+            end)
+
+          # Apply epsilon closure after move
+          next = e_closure(nfa, move)
+
+          {
+            Map.put(acc, {current, sym}, next),
+            [next | states_acc]
+          }
+        end)
+
+      process_e(
+        rest ++ new_states,
+        MapSet.put(visited, current),
+        new_trans,
+        alphabet,
+        transitions,
+        finals,
+        nfa
+      )
+    end
+  end
 end
